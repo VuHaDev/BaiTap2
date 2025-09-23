@@ -48,4 +48,11 @@ public class DepartmentServiceImpl implements DepartmentService {
             departmentRepository.save(existing);
         }
     }
+
+    @Override
+    public void deleteDepartment(Integer id) {
+        if (departmentRepository.existsById(id)) {
+            departmentRepository.deleteById(id);
+        }
+    }
 }

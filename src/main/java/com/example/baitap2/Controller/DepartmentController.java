@@ -3,34 +3,58 @@ package com.example.baitap2.Controller;
 import com.example.baitap2.Entity.Department;
 import com.example.baitap2.Service.DepartmentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-@RestController
-@RequestMapping("/api/departments")
+@Controller
+@RequestMapping("/departments")
 @RequiredArgsConstructor
 public class DepartmentController {
 
     private final DepartmentService departmentService;
 
     @GetMapping
-    public List<Department> getAll() {
-        return departmentService.getAllDepartments();
+    public String listDepartments(Model model) {
+        model.addAttribute("departments", departmentService.getAllDepartments());
+        return "departments";
+    }
+
+    @GetMapping("/new")
+    public String showCreateForm(Model model) {
+        model.addAttribute("department", new Department());
+        return "department_form";
     }
 
     @PostMapping
-    public Department create(@RequestBody Department department) {
-        return departmentService.saveDepartment(department);
+    public String createDepartment(@ModelAttribute Department department) {
+        departmentService.saveDepartment(department);
+        return "redirect:/departments";
     }
 
-    @PutMapping("/{id}")
-    public Department update(@PathVariable Integer id, @RequestBody Department department) {
-        return departmentService.updateDepartment(id, department);
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable Integer id, Model model) {
+        Department dept = departmentService.getDepartmentById(id);
+        model.addAttribute("department", dept);
+        return "department_form";
     }
 
-    @PatchMapping("/{id}/status")
-    public void changeStatus(@PathVariable Integer id) {
+    @PostMapping("/{id}/update")
+    public String updateDepartment(@PathVariable Integer id, @ModelAttribute Department department) {
+        departmentService.updateDepartment(id, department);
+        return "redirect:/departments";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteDepartment(@PathVariable Integer id) {
+        departmentService.deleteDepartment(id);
+        return "redirect:/departments";
+    }
+
+    // Thay đổi trạng thái (POST /departments/{id}/status)
+    @PostMapping("/{id}/status")
+    public String changeStatus(@PathVariable Integer id) {
         departmentService.changeStatus(id);
+        return "redirect:/departments";
     }
 }

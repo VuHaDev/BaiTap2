@@ -12,4 +12,6 @@ public interface DepartmentService {
     Department saveDepartment(Department department);
     Department updateDepartment(Integer id, Department department);
     void changeStatus(Integer id);
+
+    void deleteDepartment(Integer id);
 }
